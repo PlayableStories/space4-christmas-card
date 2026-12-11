@@ -146,7 +146,7 @@ function startGame(stage, cardComplete) {
 
     .s4-cap { position:absolute; left:5%; right:5%; bottom:1.6%; z-index:140; text-align:center; pointer-events:none;
       background:rgba(255,250,240,.94); border-radius:calc(var(--u)*3px); padding:calc(var(--u)*1.4px) calc(var(--u)*2.4px);
-      font-size:calc(var(--u)*3.3px); box-shadow:0 calc(var(--u)*.7px) 0 rgba(90,60,30,.25); }
+      font-size:max(14px, calc(var(--u)*3.6px)); line-height:1.25; box-shadow:0 calc(var(--u)*.7px) 0 rgba(90,60,30,.25); }
 
     /* Furniture (CSS shapes with a darker edge for depth) */
     .s4-table { background:#e3b27c; border-radius:calc(var(--u)*1.6px); box-shadow:0 calc(var(--u)*1.3px) 0 #a87743; z-index:3; }
@@ -158,11 +158,11 @@ function startGame(stage, cardComplete) {
     .s4-glass { background:rgba(150,200,235,.7); border:1px solid #6f9cc0; z-index:3; }
     .s4-counter { background:#f3efe8; border-radius:calc(var(--u)*1px); box-shadow:0 calc(var(--u)*1.6px) 0 #c5bcae; z-index:3; }
     .s4-rug { border-radius:50%; background:#c4654b; opacity:.5; z-index:2; border:calc(var(--u)*1px) dashed rgba(255,240,220,.6); }
-    .s4-paper { background:#fffdf5; border:1px solid #b8ab94; padding:calc(var(--u)*.6px) calc(var(--u)*1px); font-size:calc(var(--u)*2px);
+    .s4-paper { background:#fffdf5; border:1px solid #b8ab94; padding:calc(var(--u)*.6px) calc(var(--u)*1px); font-size:max(10px, calc(var(--u)*2.4px));
       line-height:1.25; z-index:5; border-radius:2px; box-shadow:0 calc(var(--u)*.5px) 0 rgba(0,0,0,.15); }
-    .s4-tag { background:#fff; border:1px solid ${INK}; border-radius:3px; padding:0 3px; font-size:calc(var(--u)*2.1px);
+    .s4-tag { background:#fff; border:1px solid ${INK}; border-radius:3px; padding:0 3px; font-size:max(11px, calc(var(--u)*2.7px));
       white-space:nowrap; overflow:hidden; text-overflow:ellipsis; z-index:6; display:grid; place-items:center; }
-    .s4-label { font-size:calc(var(--u)*2.2px); color:#3d5566; text-align:center; }
+    .s4-label { font-size:max(11px, calc(var(--u)*2.8px)); color:#3d5566; text-align:center; }
 
     /* People */
     .s4-person { position:absolute; width:calc(var(--u)*15px); height:calc(var(--u)*18px);
@@ -184,18 +184,18 @@ function startGame(stage, cardComplete) {
       border-radius:50%; background:#fff; border:2px solid ${INK}; display:grid; place-items:center; pointer-events:none; color:${INK}; }
     .s4-need svg { width:72%; height:72%; }
     .s4-lanyard { position:absolute; left:50%; bottom:5%; transform:translateX(-50%); white-space:nowrap; pointer-events:none;
-      background:#fff; border:1.5px solid ${INK}; border-radius:3px; padding:0 3px; font-size:calc(var(--u)*2px); }
+      background:#fff; border:1.5px solid ${INK}; border-radius:3px; padding:0 3px; font-size:max(10px, calc(var(--u)*2.6px)); }
     .s4-star { background:#ffd84a; border-color:#8a6400; }
     .s4-sel .s4-fig { filter:drop-shadow(0 0 0 #1e6fd9) drop-shadow(0 0 calc(var(--u)*1px) #1e6fd9); }
     .s4-glow .s4-fig { animation:s4-glow 1.2s ease-in-out infinite; }
     @keyframes s4-glow { 0%,100% { filter:drop-shadow(0 0 0 #ffc400); } 50% { filter:drop-shadow(0 0 calc(var(--u)*2.2px) #ffc400) drop-shadow(0 0 2px #ffc400); } }
     .s4-bubble { position:absolute; bottom:calc(100% + 2px); left:50%; transform:translateX(-50%);
-      width:max-content; max-width:calc(var(--u)*40px); background:#fff; border:2px solid ${INK}; border-radius:calc(var(--u)*2.4px);
-      padding:calc(var(--u)*.6px) calc(var(--u)*1.6px); font-size:calc(var(--u)*2.9px); line-height:1.2; text-align:center;
+      width:max-content; max-width:min(78vw, max(170px, calc(var(--u)*46px))); background:#fff; border:2px solid ${INK}; border-radius:12px;
+      padding:4px 9px; font-size:max(14px, calc(var(--u)*3.6px)); line-height:1.25; text-align:center;
+      box-shadow:0 2px 0 rgba(58,43,37,.25);
       opacity:0; transition:opacity .2s; pointer-events:none; z-index:500; }
     .s4-bubble.s4-on { opacity:1; }
-    .s4-bl .s4-bubble { left:-10%; transform:none; }
-    .s4-br .s4-bubble { left:auto; right:-10%; transform:none; }
+    .s4-bubble.s4-below { bottom:auto; top:calc(100% + 2px); }
 
     /* Room bits */
     .s4-flake { position:absolute; top:-4%; width:calc(var(--u)*1px); height:calc(var(--u)*1px); border-radius:50%; background:#fff;
@@ -228,9 +228,9 @@ function startGame(stage, cardComplete) {
     .s4-final { position:absolute; left:0; right:0; top:38%; bottom:0; z-index:900; display:flex; flex-direction:column; align-items:center;
       justify-content:flex-start; gap:calc(var(--u)*2.4px); padding:8px 7%; text-align:center; color:#fff; opacity:0; transition:opacity .8s; }
     .s4-final.s4-on { opacity:1; }
-    .s4-final p { margin:0; font:600 calc(var(--u)*3.5px)/1.4 Nunito, system-ui, sans-serif; color:#e9e4f5; }
+    .s4-final p { margin:0; font:600 max(14px, calc(var(--u)*3.6px))/1.4 Nunito, system-ui, sans-serif; color:#e9e4f5; }
     .s4-final h2 { margin:0; font:600 calc(var(--u)*6px)/1.15 Fraunces, Georgia, serif; color:#ffd84a; }
-    .s4-final .s4-from { font-size:calc(var(--u)*3.2px); color:#fff; }
+    .s4-final .s4-from { font-size:max(14px, calc(var(--u)*3.4px)); color:#fff; }
     .s4-final a, .s4-final button { font:700 16px Nunito, system-ui, sans-serif; border-radius:999px; padding:12px 20px; cursor:pointer; text-decoration:none; }
     .s4-final a { background:#c41e3a; color:#fff; border:0; }
     .s4-final button { background:none; color:#fff; border:2px solid rgba(255,255,255,.6); }
@@ -365,7 +365,7 @@ function startGame(stage, cardComplete) {
       caption: "Bring " + (GIVEN || "our visitor") + " in from the snow." },
     { key: "cowork", title: "2 · Co-working", sky: "morning", wins: [[8, 22], [40, 22]], build: buildCowork,
       caption: "Someone's too loud. Find them a better spot." },
-    { key: "meeting", title: "3 · Meeting room", sky: "late", wins: [[36, 22], [66, 22]], build: buildMeeting,
+    { key: "meeting", title: "3 · Meeting room", sky: "late", wins: [[46, 20], [72, 20]], build: buildMeeting,
       caption: "Get everyone into the meeting room." },
     { key: "kitchen", title: "4 · Kitchen", sky: "lunch", wins: [[66, 28]], build: buildKitchen,
       caption: "Feed the hungry, then seat people with someone who shares their interest." },
@@ -406,8 +406,6 @@ function startGame(stage, cardComplete) {
     p.el.style.left = x + "%";
     p.el.style.top = y + "%";
     p.el.style.zIndex = String(10 + Math.round(y));
-    p.el.classList.toggle("s4-bl", x < 22);
-    p.el.classList.toggle("s4-br", x > 78);
   }
 
   function makePerson(room, o) {
@@ -450,11 +448,30 @@ function startGame(stage, cardComplete) {
   }
   function setNeed(p, n) { p.needEl.innerHTML = n ? icon(n) : ""; p.needEl.hidden = !n; }
 
+  // Show a speech bubble, kept inside the room, for long enough to read.
   function say(p, text, ms) {
-    p.bubble.textContent = text;
-    p.bubble.classList.add("s4-on");
+    const bub = p.bubble;
+    bub.textContent = text;
+    bub.classList.remove("s4-below");
+    bub.style.transform = "translateX(-50%)";
+    fitBubble(p);
+    bub.classList.add("s4-on");
+    later(() => fitBubble(p), 400, p.room.bag);
     if (p._sayT) { clearTimeout(p._sayT); allTimers.delete(p._sayT); p.room.bag.delete(p._sayT); }
-    p._sayT = later(() => p.bubble.classList.remove("s4-on"), ms || 1700, p.room.bag);
+    const readMs = clamp(1600 + text.length * 55, 2000, 5000); // longer lines stay up longer
+    p._sayT = later(() => bub.classList.remove("s4-on"), Math.max(ms || 0, readMs), p.room.bag);
+  }
+  function fitBubble(p) {
+    const bub = p.bubble;
+    const pr = p.room.panel.getBoundingClientRect();
+    let br = bub.getBoundingClientRect();
+    if (!pr.width || !br.width) return;
+    if (br.top < pr.top + 4) { bub.classList.add("s4-below"); br = bub.getBoundingClientRect(); }
+    const pad = 6;
+    let shift = 0;
+    if (br.left < pr.left + pad) shift = pr.left + pad - br.left;
+    else if (br.right > pr.right - pad) shift = pr.right - pad - br.right;
+    if (shift) bub.style.transform = "translateX(calc(-50% + " + shift.toFixed(1) + "px))";
   }
   function bounce(p) {
     p.el.classList.remove("s4-bounce");
@@ -657,6 +674,7 @@ function startGame(stage, cardComplete) {
       e.preventDefault();
       if (p.fixed) { if (room.hooks.onPoke) room.hooks.onPoke(p); return; }
       if (p.locked) return;
+      p.bubble.classList.remove("s4-on");
       const at = toPct(e, room);
       // Keep the grab point under the finger: remember where on the person it was.
       drag = { p, id: e.pointerId, sx: e.clientX, sy: e.clientY, dx: p.x - at.x, dy: p.y - at.y, moved: false };
@@ -732,7 +750,7 @@ function startGame(stage, cardComplete) {
     c.box("s4-hwall s4-furn", 0, 68.5, 36, 2.6);
     c.box("s4-hwall s4-furn", 64, 68.5, 36, 2.6);
     const mat = c.box("s4-furn", 39, 62, 22, 6, "SPACE4");
-    mat.style.cssText += "background:#b5523b;color:#f6e3c9;border-radius:4px;display:grid;place-items:center;font-size:calc(var(--u)*2.2px);letter-spacing:.1em;z-index:2;";
+    mat.style.cssText += "background:#b5523b;color:#f6e3c9;border-radius:4px;display:grid;place-items:center;font-size:max(10px, calc(var(--u)*2.6px));letter-spacing:.1em;z-index:2;";
     // Inside: tree, reception desk, plant
     c.prop("tree", 4, 17, 26, 30).style.zIndex = "40";
     const desk = c.box("s4-table s4-furn", 52, 38, 40, 7);
@@ -759,8 +777,8 @@ function startGame(stage, cardComplete) {
         c.later(() => {
           c.walkTo(sam, 112, 50);
           sam.el.style.opacity = "0";
-        }, 1700);
-        return 3600;
+        }, 2600);
+        return 4600;
       },
       hintTarget: () => sam,
       autoSolve: () => c.dropInto(sam, "inside")
@@ -832,7 +850,7 @@ function startGame(stage, cardComplete) {
       isSolved: inBooth,
       onSolved() {
         c.later(() => { c.say(w1, "Peace!"); c.say(w2, "Finally."); }, 900);
-        return 2200;
+        return 3200;
       },
       hintTarget: () => caller,
       autoSolve() {
@@ -848,7 +866,7 @@ function startGame(stage, cardComplete) {
   // ----- 3. Glass meeting room: everyone in, puzzle pieces snap together -----
   function buildMeeting(c) {
     // Sign-up sheet pinned to the wall, with the recipient's name on it
-    const sheet = c.box("s4-paper", 4, 2.2, 28, 11.4);
+    const sheet = c.box("s4-paper", 3, 2.2, 36, 11.4);
     sheet.style.zIndex = "6";
     c.div("", sheet, "Workshop sign-up").style.fontWeight = "900";
     ["Priya · Tom · Ade", NAME].forEach(t => {
@@ -899,7 +917,7 @@ function startGame(stage, cardComplete) {
         wb.classList.add("s4-done");
         people.forEach(p => { c.setMood(p, "happy"); c.setNeed(p, null); });
         c.say(people[1], "It all fits!", 1800);
-        return 2000;
+        return 2800;
       },
       hintTarget: () => people.find(p => !inRoom(p)),
       autoSolve() { people.filter(p => !inRoom(p)).forEach(p => c.dropInto(p, "room")); }
@@ -981,7 +999,7 @@ function startGame(stage, cardComplete) {
         }
       },
       isSolved: () => all.every(p => !p.data.hungry) && pairState("A") === "match" && pairState("B") === "match",
-      onSolved() { return 2000; },
+      onSolved() { return 2800; },
       hintTarget() {
         return all.find(p => p.data.hungry) ||
           all.find(p => !p.zone || !["A1", "A2", "B1", "B2"].includes(p.zone.id)) ||
@@ -998,7 +1016,7 @@ function startGame(stage, cardComplete) {
   // ----- 5. Workshop (evening): the recipient takes the last seat -----
   function buildWorkshop(c) {
     const banner = c.box("s4-paper", 34, 3, 60, 9, "Workshop tonight");
-    banner.style.cssText += "display:grid;place-items:center;font-size:calc(var(--u)*3px);font-weight:900;z-index:6;";
+    banner.style.cssText += "display:grid;place-items:center;font-size:max(14px, calc(var(--u)*3.6px));font-weight:900;z-index:6;";
     c.prop("flipchart", 40, 16, 20, 11).style.zIndex = "5";
     c.box("s4-rug s4-furn", 8, 34, 84, 50);
     c.prop("lamp", 3, 22, 14, 12).style.zIndex = "5";
@@ -1034,7 +1052,7 @@ function startGame(stage, cardComplete) {
         sam.lanyardEl.classList.add("s4-star");
         c.setMood(sam, "happy");
         crowd.forEach((p, k) => c.later(() => { c.setMood(p, "happy"); c.say(p, "Hi" + (GIVEN ? " " + GIVEN : "") + "!", 1800); }, 150 * k));
-        return 2800;
+        return 3400;
       },
       hintTarget: () => sam,
       autoSolve: () => c.dropInto(sam, "seat1")
