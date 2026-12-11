@@ -256,6 +256,8 @@ function startGame(stage, cardComplete) {
     .s4-final .s4-from { font-size:max(14px, calc(var(--u)*3.4px)); color:#fff; }
     .s4-final a, .s4-final button { font:700 15px Nunito, system-ui, sans-serif; border-radius:999px; padding:10px 18px; cursor:pointer; text-decoration:none;
       min-height:44px; touch-action:manipulation; }
+    .s4-final a:active, .s4-final button:active { transform:scale(.95); filter:brightness(.9); }
+    .s4-leaving { opacity:0; transition:opacity .35s ease; }
     .s4-final .s4-btns { display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:2px; }
     .s4-final a { background:#c41e3a; color:#fff; border:0; }
     .s4-final button { background:none; color:#fff; border:2px solid rgba(255,255,255,.6); }
@@ -689,6 +691,7 @@ function startGame(stage, cardComplete) {
   function done() {
     if (completed) return;
     completed = true;
+    root.classList.add("s4-leaving"); // fade out straight away so the tap feels instant
     cardComplete();
   }
 
@@ -799,7 +802,7 @@ function startGame(stage, cardComplete) {
 
     const staff = c.person({ who: "staff", x: 74, y: 37, lanyard: "Staff", fixed: true });
     const sam = c.person({ who: "samCold", x: 26, y: 86, need: "cold", mood: "sad", lanyard: "Visitor" });
-    c.zone({ id: "inside", x: 0, y: 14, w: 100, h: 55, spots: [[48, 56]] });
+    c.zone({ id: "inside", x: 0, y: 14, w: 100, h: 55, spots: [[70, 57]] }); // in front of the reception desk
 
     return {
       onPoke(p) { c.say(p, "Come on in, it's warm!"); },
@@ -1025,7 +1028,6 @@ function startGame(stage, cardComplete) {
           const st = pairState(id[0]);
           if (p.data.hungry) c.say(p, "Can't chat… need pie.");
           else if (st === "mismatch") { c.say(p, "Um… so…"); c.setMood(p, "wow"); }
-          else if (st === "match") c.say(p, "Ooh, same!");
         } else {
           updateLinks();
           c.say(p, p.data.hungry ? "So hungry…" : "Where do I sit?");
