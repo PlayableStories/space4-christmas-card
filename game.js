@@ -46,7 +46,8 @@ function startGame(stage, cardComplete) {
     // Either one image, or one per mood: { calm, happy, sad, loud, wow }.
     people: {
       // staff: "assets/people/staff.png",
-      // sam: { calm: "assets/people/sam.png", happy: "assets/people/sam-happy.png" },
+      // samCold: "assets/people/visitor-cold.png",
+      // sam: { calm: "assets/people/visitor.png", happy: "assets/people/visitor-happy.png" },
     }
   };
 
@@ -56,7 +57,8 @@ function startGame(stage, cardComplete) {
   // Traits: glasses, headphones, santa, beanie, bow, cap, bun, scarf.
   const CAST = {
     staff:  { shape: "pill",     color: "#62a37b", traits: ["santa"] },
-    sam:    { shape: "circle",   color: "#e46b5e", traits: ["scarf"] },
+    samCold:{ shape: "circle",   color: "#7fa6d4", traits: ["scarf"] },  // the visitor outside in the snow
+    sam:    { shape: "circle",   color: "#e46b5e", traits: [] },         // the visitor once they're inside
     quiet1: { shape: "square",   color: "#7f9fd6", traits: ["headphones"] },
     quiet2: { shape: "triangle", color: "#d88fb0", traits: ["glasses"] },
     caller: { shape: "pill",     color: "#eca643", traits: ["cap"] },
@@ -215,6 +217,25 @@ function startGame(stage, cardComplete) {
     .s4-slot { border:2px dashed #b5b5b5; border-radius:3px; transition:background .4s; }
     .s4-wb.s4-done { gap:0; border-color:#3cb371; }
     .s4-wb.s4-done .s4-slot { border-style:solid; border-color:${INK}; }
+    .s4-pod { background:#2f5f5b; border-radius:calc(var(--u)*3.4px); box-shadow:0 calc(var(--u)*1.8px) 0 #1c3d3a; z-index:2; }
+    .s4-foam { position:absolute; inset:11% 7% 9% 7%; border-radius:calc(var(--u)*2px); background-color:#41766f;
+      background-image:radial-gradient(circle, rgba(255,255,255,.2) 30%, transparent 33%);
+      background-size:calc(var(--u)*2.6px) calc(var(--u)*2.6px); box-shadow:inset 0 0 0 calc(var(--u)*.6px) #285450; }
+    .s4-door { position:absolute; top:-1%; left:30%; width:40%; height:13%; border-radius:4px; background:rgba(175,215,240,.9);
+      border:1.5px solid #6f9cc0; }
+    .s4-door::after { content:""; position:absolute; right:12%; top:30%; width:calc(var(--u)*1.1px); height:40%; border-radius:2px; background:#4a6f86; }
+    .s4-shelf { position:absolute; left:20%; right:20%; bottom:12%; height:9%; border-radius:3px; background:#a87743; box-shadow:0 2px 0 #7c552d; }
+    .s4-badge { position:absolute; left:-6%; top:34%; width:calc(var(--u)*6.4px); height:calc(var(--u)*6.4px); border-radius:50%;
+      background:#fff; border:2px solid ${INK}; display:grid; place-items:center; color:${INK}; }
+    .s4-badge svg { width:66%; height:66%; }
+    .s4-busy-light { position:absolute; right:7%; top:2%; width:calc(var(--u)*2.4px); height:calc(var(--u)*2.4px); border-radius:50%;
+      background:#5adf7b; box-shadow:0 0 calc(var(--u)*1.6px) #5adf7b; transition:background .3s, box-shadow .3s; }
+    .s4-busy-light.s4-on { background:#ff5a5a; box-shadow:0 0 calc(var(--u)*1.6px) #ff5a5a; }
+    .s4-rings { position:absolute; inset:11% 7% 9% 7%; overflow:hidden; border-radius:calc(var(--u)*2px); display:none; }
+    .s4-busy .s4-rings { display:block; }
+    .s4-ring { position:absolute; left:50%; top:45%; width:70%; aspect-ratio:1; border:2px solid rgba(255,220,150,.75); border-radius:50%;
+      transform:translate(-50%,-50%) scale(.2); opacity:0; animation:s4-ring 1.5s ease-out infinite; }
+    @keyframes s4-ring { 0% { transform:translate(-50%,-50%) scale(.2); opacity:.9; } 100% { transform:translate(-50%,-50%) scale(1); opacity:0; } }
     .s4-link { display:flex; justify-content:center; align-items:center; gap:4px; color:${INK};
       opacity:0; transform:scale(.6); transition:opacity .3s, transform .3s; background:#fff; border:2px solid ${INK}; border-radius:99px; z-index:120; }
     .s4-link svg { height:70%; width:auto; }
@@ -249,7 +270,8 @@ function startGame(stage, cardComplete) {
     food: '<path d="M3 13h18l-2 6H5z"/><path d="M4 13c1-5 15-5 16 0"/><path d="M9 9.5l1 2.5M14.5 9.5l-1 2.5"/>',
     chat: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
     idea: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',
-    cold: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/>'
+    cold: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/>',
+    muted: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l4 5M21 9.5l-4 5"/>'
   };
   const icon = (k, color) => '<svg viewBox="0 0 24 24" fill="none" stroke="' + (color || "currentColor") +
     '" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' + (ICON_BODY[k] || "") + "</svg>";
@@ -318,7 +340,6 @@ function startGame(stage, cardComplete) {
       '<path d="M30 0l2 4 4 .5-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.5z" fill="#ffd84a"/></svg>',
     plant: '<svg viewBox="0 0 40 44"><ellipse cx="20" cy="40" rx="14" ry="3.5" fill="rgba(60,40,20,.2)"/><path d="M10 28h20l-3 12H13z" fill="#c4654b"/>' +
       '<circle cx="14" cy="18" r="8" fill="#5c9a63"/><circle cx="26" cy="16" r="9" fill="#4f8a5b"/><circle cx="20" cy="9" r="8" fill="#6aab70"/></svg>',
-    coat: '<svg viewBox="0 0 40 50"><path d="M20 4v6" stroke="#5a4a3a" stroke-width="3"/><path d="M8 14q12-8 24 0l4 30H4z" fill="#3f6f8f"/><path d="M20 12v32" stroke="#2c536d" stroke-width="2"/></svg>',
     pies: '<svg viewBox="0 0 60 24">' + [10, 30, 50].map(x => '<circle cx="' + x + '" cy="12" r="8" fill="#d9a35f"/><circle cx="' + x + '" cy="12" r="5" fill="#9b3d3a"/><path d="M' + (x - 4) + " 9l8 6M" + (x + 4) + ' 9l-8 6" stroke="#e8c088" stroke-width="1.6"/>').join("") + "</svg>",
     mug: '<svg viewBox="0 0 30 24"><circle cx="13" cy="12" r="9" fill="#fff" stroke="' + INK + '" stroke-width="2"/><circle cx="13" cy="12" r="6" fill="#7a4a2c"/><path d="M22 9q6 3 0 6" fill="none" stroke="' + INK + '" stroke-width="2"/></svg>',
     laptop: '<svg viewBox="0 0 20 14"><rect x="1" y="1" width="18" height="12" rx="2" fill="#d4d9de" stroke="#8d98a3" stroke-width="1.2"/><rect x="4" y="4" width="12" height="6" rx="1" fill="#b7c0c9"/></svg>',
@@ -437,6 +458,19 @@ function startGame(stage, cardComplete) {
     } else {
       p.fig.innerHTML = figureSVG(p.who, p.mood);
     }
+  }
+  // Swap someone's look (CAST key) with a soft cross-fade, keeping their mood.
+  function setWho(p, key) {
+    const old = p.fig;
+    p.who = CAST[key]; p.img = ART.people[key];
+    p.fig = div("s4-fig");
+    old.after(p.fig);
+    drawFigure(p);
+    p.fig.style.opacity = "0";
+    void p.fig.offsetWidth;
+    p.fig.style.transition = old.style.transition = "opacity .9s";
+    p.fig.style.opacity = "1"; old.style.opacity = "0";
+    later(() => old.remove(), 1000, p.room.bag);
   }
   function setMood(p, mood) {
     if (p.mood === mood) return;
@@ -574,7 +608,7 @@ function startGame(stage, cardComplete) {
       person: o => makePerson(room, o),
       zone: o => makeZone(room, o),
       zoneById: id => zoneById(room, id),
-      put, say, setPos, setMood, setNeed, walkTo,
+      put, say, setPos, setMood, setNeed, setWho, walkTo,
       dropInto: (p, zid) => { const z = zoneById(room, zid); dropInZone(p, z, z.spots[0][0]); },
       later: (fn, ms) => later(fn, ms, room.bag),
       every: (fn, ms) => every(fn, ms, room.bag),
@@ -759,20 +793,17 @@ function startGame(stage, cardComplete) {
     c.prop("plant", 84, 50, 13, 12).style.zIndex = "60";
 
     const staff = c.person({ who: "staff", x: 74, y: 37, lanyard: "Staff", fixed: true });
-    const sam = c.person({ who: "sam", x: 26, y: 86, need: "cold", mood: "sad", lanyard: "Visitor" });
+    const sam = c.person({ who: "samCold", x: 26, y: 86, need: "cold", mood: "sad", lanyard: "Visitor" });
     c.zone({ id: "inside", x: 0, y: 14, w: 100, h: 55, spots: [[48, 56]] });
 
     return {
-      onMove(p, z) {
-        if (p !== sam || z) return;
-        if (p.y > 69) c.say(sam, "Brr! It's freezing out here.");
-      },
       onPoke(p) { c.say(p, "Come on in, it's warm!"); },
       isSolved: () => sam.zone && sam.zone.id === "inside",
       onSolved() {
         sam.locked = true;
         c.setNeed(sam, null);
         c.setMood(sam, "happy"); c.setMood(staff, "happy");
+        c.setWho(sam, "sam"); // warms up: cool colour → warm colour, scarf off
         c.say(staff, "Welcome" + GREET + "! See you at the workshop tonight.", 3200);
         c.later(() => {
           c.walkTo(sam, 112, 50);
@@ -787,11 +818,6 @@ function startGame(stage, cardComplete) {
 
   // ----- 2. Co-working table: the caller goes to the phone booth -----
   function buildCowork(c) {
-    // Coat rack by the wall with the recipient's coat
-    c.prop("coat", 84, 15, 12, 13).style.zIndex = "5";
-    const tag = c.box("s4-tag", 76, 28.5, 22, 3.6, NAME);
-    tag.title = NAME;
-
     // Long table with three seats down each side
     c.box("s4-table s4-furn", 32, 34, 36, 32);
     [[36, 38], [36, 48], [36, 58], [56, 38], [56, 48], [56, 58]].forEach(([x, y]) => c.prop("laptop", x, y, 8, 5).style.zIndex = "4");
@@ -799,12 +825,17 @@ function startGame(stage, cardComplete) {
     ys.forEach((y, k) => c.zone({ id: "L" + k, x: 14, y: y - 9, w: 17, h: 11, spots: [[22, y]], cap: 1, swap: true, chair: true }));
     ys.forEach((y, k) => c.zone({ id: "R" + k, x: 69, y: y - 9, w: 17, h: 11, spots: [[78, y]], cap: 1, swap: true, chair: true }));
 
-    // Phone booth: glass box with an opening at the top
-    const booth = c.box("s4-furn", 6, 72, 38, 18);
-    booth.style.cssText += "background:rgba(160,205,235,.35);border:calc(var(--u)*1.2px) solid #6f9cc0;border-top:0;border-radius:0 0 6px 6px;z-index:2;";
-    c.box("s4-glass s4-furn", 6, 71, 10, 1.4); c.box("s4-glass s4-furn", 34, 71, 10, 1.4);
-    const bl = c.box("s4-label s4-furn", 6, 86, 38, 4, "Phone booth"); bl.style.zIndex = "3";
-    c.zone({ id: "booth", x: 4, y: 66, w: 42, h: 26, spots: [[25, 84]], cap: 1 });
+    // Sound booth: a padded pod (thick felt walls, acoustic foam inside, glass door,
+    // muted-speaker badge and an occupied light). No text needed.
+    const booth = c.box("s4-pod s4-furn", 6, 68.5, 38, 22.5);
+    c.div("s4-foam", booth);
+    c.div("s4-door", booth);
+    c.div("s4-shelf", booth);
+    const rings = c.div("s4-rings", booth);
+    for (let k = 0; k < 3; k++) c.div("s4-ring", rings).style.animationDelay = (k * 0.5) + "s";
+    const lamp = c.div("s4-busy-light", booth);
+    c.div("s4-badge", booth).innerHTML = icon("muted");
+    c.zone({ id: "booth", x: 4, y: 64, w: 42, h: 29, spots: [[25, 86]], cap: 1 });
     c.prop("plant", 82, 72, 13, 12).style.zIndex = "80";
 
     function worker(zone, who) {
@@ -835,6 +866,9 @@ function startGame(stage, cardComplete) {
     return {
       onEnter() { c.every(tick, 200); },
       onMove(p, z) {
+        const occupied = c.layer.querySelector(".s4-pod") && caller.room.people.some(q => q.zone && q.zone.id === "booth");
+        lamp.classList.toggle("s4-on", !!occupied);
+        booth.classList.toggle("s4-busy", inBooth());
         if (p === caller) {
           caller.el.classList.toggle("s4-quiet", inBooth());
           c.setMood(caller, inBooth() ? "happy" : "loud");
@@ -865,14 +899,11 @@ function startGame(stage, cardComplete) {
 
   // ----- 3. Glass meeting room: everyone in, puzzle pieces snap together -----
   function buildMeeting(c) {
-    // Sign-up sheet pinned to the wall, with the recipient's name on it
+    // Booking note pinned to the wall
     const sheet = c.box("s4-paper", 3, 2.2, 36, 11.4);
-    sheet.style.zIndex = "6";
-    c.div("", sheet, "Workshop sign-up").style.fontWeight = "900";
-    ["Priya · Tom · Ade", NAME].forEach(t => {
-      const l = c.div("", sheet, t);
-      l.style.cssText = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;";
-    });
+    sheet.style.cssText += "z-index:6;display:flex;flex-direction:column;justify-content:center;text-align:center;";
+    c.div("", sheet, "Meeting room booked").style.fontWeight = "900";
+    c.div("", sheet, "11:00 – 12:00").style.fontWeight = "700";
 
     // Glass room: walls on four sides with a door gap on the left
     const floor = c.box("s4-furn", 36, 24, 58, 50); floor.style.cssText += "background:rgba(255,255,255,.35);z-index:1;";
@@ -881,7 +912,6 @@ function startGame(stage, cardComplete) {
     c.box("s4-glass s4-furn", 93.4, 23, 1.6 * 1.6, 52);
     c.box("s4-glass s4-furn", 35, 23, 1.6 * 1.6, 15);
     c.box("s4-glass s4-furn", 35, 56, 1.6 * 1.6, 19);
-    const gl = c.box("s4-label s4-furn", 36, 75.5, 58, 4, "Meeting room"); gl.style.zIndex = "3";
 
     // Whiteboard with four puzzle slots, standing at the back of the room
     const wb = c.box("s4-wb", 48, 16, 34, 7.5);
@@ -926,15 +956,13 @@ function startGame(stage, cardComplete) {
 
   // ----- 4. Kitchen + dining tables: feed the hungry, pair by interest -----
   function buildKitchen(c) {
-    // Counter along the back wall, with mince pies and the recipient's mug
+    // Counter along the back wall, with mince pies and a mug
     c.box("s4-counter s4-furn", 3, 14, 60, 10);
     c.prop("hob", 46, 15.5, 12, 6).style.zIndex = "4";
     c.prop("pies", 8, 15, 22, 8).style.zIndex = "4";
     c.prop("mug", 33, 15, 9, 7).style.zIndex = "4";
-    c.box("s4-tag", 30, 24.6, 16, 3.4, NAME);
     const fridge = c.box("s4-furn", 66, 14, 16, 12);
     fridge.style.cssText += "background:#e9eef2;border-radius:4px;box-shadow:0 calc(var(--u)*1.6px) 0 #b7c0c9;z-index:3;";
-    const kl = c.box("s4-label s4-furn", 3, 40, 60, 4, "Kitchen"); kl.style.zIndex = "2";
     const tiles = c.box("s4-furn", 0, 14, 64, 32);
     tiles.style.cssText += "background:repeating-conic-gradient(#e6ddd0 0 25%, #f1ebe2 0 50%) 0 0/calc(var(--u)*6px) calc(var(--u)*6px);z-index:0;";
     c.zone({ id: "kitchen", x: 0, y: 14, w: 64, h: 33, spots: [[18, 38], [42, 38]] });
