@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Send a Card</title>
+<!-- LINK PREVIEW: what WhatsApp, iMessage and social media show when the link is shared.
+     Change the address, words and picture to your card's own (the picture must be a full https:// address).
+     See "Link previews" in TECHNICAL.md. -->
+<meta name="description" content="Make a personal link to a Christmas card that's a little game.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://playablestories.github.io/PlayableWishes/make-link.html">
+<meta property="og:title" content="Send a Christmas game card">
+<meta property="og:description" content="Make a personal link to a Christmas card that's a little game.">
+<meta property="og:image" content="https://playablestories.github.io/PlayableWishes/assets/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A white envelope with a red wax seal on a pine-green table">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Send a Christmas game card">
+<meta name="twitter:description" content="Make a personal link to a Christmas card that's a little game.">
+<meta name="twitter:image" content="https://playablestories.github.io/PlayableWishes/assets/preview.jpg">
+<meta name="claude:search" content="A small form for making a personalised link to a Christmas game card: type who it is to, who it is from and a message, then copy the link to send. Part of a forkable e-card template.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="screen" style="display:flex">
+  <article class="paper">
+    <h1>Send this card</h1>
+    <p class="small">Each person gets their own link with their name on the envelope. Nothing is stored anywhere — it's all in the link.</p>
+    <form id="f">
+      <label>To <input id="to" name="to" autocomplete="off" placeholder="Mum" required></label>
+      <label>From <input id="from" name="from" autocomplete="off" placeholder="Will"></label>
+      <label>Message <textarea id="msg" name="msg"></textarea></label>
+      <button class="btn full" type="submit">Make the link</button>
+    </form>
+    <div class="out" id="out" hidden>
+      <label>Your link <input id="url" readonly></label>
+      <div class="row">
+        <button class="btn" id="copy" type="button">Copy link</button>
+        <a class="btn ghost" id="open" href="#" target="_blank" rel="noopener">Open the card</a>
+      </div>
+      <p class="small" id="status" aria-live="polite"></p>
+    </div>
+    <p class="small" style="margin-top:18px">Names only appear once the card is hosted (for example Replit or GitHub Pages). In a preview, the card shows the defaults from card.config.js.</p>
+    <p><a class="link" href="index.html">Back to the card</a></p>
+  </article>
+</section>
+
+<script src="card.config.js"></script>
+<script>
+{
+  for (const [k, v] of Object.entries((window.CARD || {}).colours || {})) {
+    document.documentElement.style.setProperty("--" + k, v);
+  }
+  const $ = s => document.querySelector(s);
+
+  // Show the card's default message as the placeholder: it's what they'll see if this is left blank.
+  $("#msg").placeholder = (((window.CARD || {}).defaults || {}).message) || "";
+  $("#f").addEventListener("submit", e => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    for (const k of ["to", "from", "msg"]) {
+      const v = $("#" + k).value.trim();
+      if (v) params.set(k, v);
+    }
+    const u = new URL("index.html", location.href);
+    u.search = params.toString();
+    $("#url").value = u.href;
+    $("#open").href = u.href;
+    $("#status").textContent = "";
+    $("#out").hidden = false;
+  });
+  $("#copy").addEventListener("click", async () => {
+    const field = $("#url");
+    try {
+      await navigator.clipboard.writeText(field.value);
+      $("#status").textContent = "Copied. Paste it into a message.";
+    } catch (err) {
+      field.select();
+      $("#status").textContent = "Couldn't copy automatically — the link is selected, copy it by hand.";
+    }
+  });
+}
+</script>
+</body>
+</html>
