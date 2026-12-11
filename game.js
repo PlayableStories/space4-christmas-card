@@ -70,7 +70,9 @@ function startGame(stage, cardComplete) {
   const CFG = window.CARD || {};
   const params = new URLSearchParams(location.search);
   // shell.js doesn't hand the recipient's name to the game, so read ?to= the same way it does.
-  const NAME = (params.get("to") || "").trim().slice(0, 40) || "You";
+  const GIVEN = (params.get("to") || "").trim().slice(0, 40);
+  const NAME = GIVEN || "You";                 // used on name tags
+  const GREET = GIVEN ? ", " + GIVEN : "";     // "Welcome, Sam!" or just "Welcome!"
   const DEBUG = params.get("debug") === "1";
   const EVENTS_URL = (CFG.space4 && CFG.space4.eventsUrl) || "#";
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -220,13 +222,15 @@ function startGame(stage, cardComplete) {
 
     /* Finale */
     .s4-night { background:#0c1030; }
-    .s4-sign { position:absolute; left:0; right:0; top:26%; text-align:center; color:#ffd84a; opacity:0; transition:opacity 1s;
-      font:600 calc(var(--u)*7px)/1 Fraunces, Georgia, serif; pointer-events:none; }
+    .s4-sign { position:absolute; left:6%; right:6%; top:4%; text-align:center; color:#ffd84a; opacity:0; transition:opacity 1s;
+      font:600 calc(var(--u)*6px)/1.15 Fraunces, Georgia, serif; pointer-events:none; }
     .s4-night .s4-sign { opacity:1; }
-    .s4-final { position:absolute; left:0; right:0; top:64%; bottom:0; z-index:900; display:flex; flex-direction:column; align-items:center;
-      justify-content:flex-start; gap:12px; padding:8px 24px; text-align:center; color:#fff; opacity:0; transition:opacity .8s; }
+    .s4-final { position:absolute; left:0; right:0; top:38%; bottom:0; z-index:900; display:flex; flex-direction:column; align-items:center;
+      justify-content:flex-start; gap:calc(var(--u)*2.4px); padding:8px 7%; text-align:center; color:#fff; opacity:0; transition:opacity .8s; }
     .s4-final.s4-on { opacity:1; }
-    .s4-final h2 { margin:0; font:600 calc(var(--u)*8px)/1.1 Fraunces, Georgia, serif; }
+    .s4-final p { margin:0; font:600 calc(var(--u)*3.5px)/1.4 Nunito, system-ui, sans-serif; color:#e9e4f5; }
+    .s4-final h2 { margin:0; font:600 calc(var(--u)*6px)/1.15 Fraunces, Georgia, serif; color:#ffd84a; }
+    .s4-final .s4-from { font-size:calc(var(--u)*3.2px); color:#fff; }
     .s4-final a, .s4-final button { font:700 16px Nunito, system-ui, sans-serif; border-radius:999px; padding:12px 20px; cursor:pointer; text-decoration:none; }
     .s4-final a { background:#c41e3a; color:#fff; border:0; }
     .s4-final button { background:none; color:#fff; border:2px solid rgba(255,255,255,.6); }
@@ -345,7 +349,7 @@ function startGame(stage, cardComplete) {
   // ---------- Build the building ----------
   const root = div("s4-root");
   const world = div("s4-world", root);
-  const sign = div("s4-sign", root, "Space4");
+  const sign = div("s4-sign", root, "It\u2019s the people who light up a space.");
   stage.append(style, root);
 
   function setUnit() {
@@ -358,7 +362,7 @@ function startGame(stage, cardComplete) {
 
   const SPECS = [
     { key: "doorway", title: "1 · Doorway", sky: "dawn", wins: [[40, 20]], build: buildDoorway,
-      caption: "Bring " + NAME + " in from the snow." },
+      caption: "Bring " + (GIVEN || "our visitor") + " in from the snow." },
     { key: "cowork", title: "2 · Co-working", sky: "morning", wins: [[8, 22], [40, 22]], build: buildCowork,
       caption: "Someone's too loud. Find them a better spot." },
     { key: "meeting", title: "3 · Meeting room", sky: "late", wins: [[36, 22], [66, 22]], build: buildMeeting,
@@ -606,13 +610,16 @@ function startGame(stage, cardComplete) {
     locked = true;
     rooms.forEach(r => light(r.i, true));
     root.classList.add("s4-night");
-    // Pull back: the whole 5-room strip scaled to the stage width, centred vertically.
-    world.style.transform = "translateY(40%) scale(0.2)";
+    // Pull back: the whole 5-room strip scaled to the stage width, under the headline.
+    world.style.transform = "translateY(" + (stage.clientHeight * 0.17) + "px) scale(0.2)";
     later(showFinalScreen, 2800, flowBag);
   }
   function showFinalScreen() {
     finalEl = div("s4-final", root);
-    const h = document.createElement("h2"); h.textContent = "Next, you?"; finalEl.append(h);
+    const add = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; finalEl.append(e); return e; };
+    add("p", "Whether you\u2019re looking for a place to work, host an event, share ideas or meet like-minded people, we\u2019d love to welcome you to Space4.");
+    add("h2", "There\u2019s always a seat for you here.");
+    add("p", "Merry Christmas and Happy New Year!\nFrom all of us at Space4", "s4-from").style.whiteSpace = "pre-line";
     const a = document.createElement("a");
     a.href = EVENTS_URL; a.target = "_blank"; a.rel = "noopener";
     a.textContent = "Come and join us at an event";
@@ -748,7 +755,7 @@ function startGame(stage, cardComplete) {
         sam.locked = true;
         c.setNeed(sam, null);
         c.setMood(sam, "happy"); c.setMood(staff, "happy");
-        c.say(staff, "Welcome, " + NAME + "! See you at the workshop tonight.", 3200);
+        c.say(staff, "Welcome" + GREET + "! See you at the workshop tonight.", 3200);
         c.later(() => {
           c.walkTo(sam, 112, 50);
           sam.el.style.opacity = "0";
@@ -1026,7 +1033,7 @@ function startGame(stage, cardComplete) {
         sam.lanyardEl.textContent = "★ " + NAME;
         sam.lanyardEl.classList.add("s4-star");
         c.setMood(sam, "happy");
-        crowd.forEach((p, k) => c.later(() => { c.setMood(p, "happy"); c.say(p, "Hi " + NAME + "!", 1800); }, 150 * k));
+        crowd.forEach((p, k) => c.later(() => { c.setMood(p, "happy"); c.say(p, "Hi" + (GIVEN ? " " + GIVEN : "") + "!", 1800); }, 150 * k));
         return 2800;
       },
       hintTarget: () => sam,
