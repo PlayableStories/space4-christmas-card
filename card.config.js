@@ -8,7 +8,7 @@ window.CARD = {
   charity: {
     // PLACEHOLDER: Space4 uses this end screen for its events page, not a charity.
     name: "Space4",
-    url: "https://example.com/space4-events", // PLACEHOLDER: same as space4.eventsUrl below
+    url: "https://space4.tech/events/", // same as space4.eventsUrl below
     why: "PLACEHOLDER: A co-working space where people actually say hello. Come and meet us.",
     // Optional: the button's text (e.g. "Buy a book") and the small print under it.
     // Leave "" for "Give to <name>" and "Opens the charity's own donation page…".
@@ -35,7 +35,7 @@ window.CARD = {
   // Space4 game settings.
   // CHANGE THIS: the "Come and join us at an event" button in the game's finale links here.
   space4: {
-    eventsUrl: "https://example.com/space4-events" // PLACEHOLDER
+    eventsUrl: "https://space4.tech/events/"
   },
 
   // Link to the template people can fork to make their own card. Leave "" to hide the link.
