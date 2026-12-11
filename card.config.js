@@ -6,14 +6,15 @@ window.CARD = {
   // The charity your card points to. "url" should be the charity's OWN donation page
   // (for example their JustGiving or website donate page). Leave it "" until you have one.
   charity: {
-    // Space4 uses this end screen for its events page, not a charity.
+    // Space4 uses this end screen for a WhatsApp contact button, not a charity.
+    // (The events link is in the game's finale: space4.eventsUrl below.)
     name: "Space4",
-    url: "https://space4.tech/events/", // same as space4.eventsUrl below
+    url: "https://wa.me/447756531666", // the thank-you screen button opens WhatsApp
     why: "There\u2019s always a seat for you here.",
     // Optional: the button's text (e.g. "Buy a book") and the small print under it.
     // Leave "" for "Give to <name>" and "Opens the charity's own donation page…".
-    button: "Come and join us at an event",
-    note: "Opens the Space4 events page."
+    button: "More details? Chat or call us on WhatsApp",
+    note: "Opens WhatsApp."
   },
 
   // Used when the link doesn't say who the card is to / from.
@@ -42,5 +43,5 @@ window.CARD = {
   templateUrl: "https://github.com/PlayableStories/PlayableWishes",
 
   // Small credit line on the last screen. Leave text "" to hide it.
-  credit: { text: "Made at Playable Stories", url: "https://github.com/PlayableStories" }
+  credit: { text: "Made with Into Storymode", url: "https://www.intostorymode.com" }
 };
