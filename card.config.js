@@ -43,5 +43,5 @@ window.CARD = {
   templateUrl: "https://github.com/PlayableStories/PlayableWishes",
 
   // Small credit line on the last screen. Leave text "" to hide it.
-  credit: { text: "Made at Playable Stories", url: "https://github.com/PlayableStories" }
+  credit: { text: "Made with Into Storymode", url: "https://www.intostorymode.com" }
 };
