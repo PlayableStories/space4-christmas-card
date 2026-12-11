@@ -243,16 +243,20 @@ function startGame(stage, cardComplete) {
 
     /* Finale */
     .s4-night { background:#0c1030; }
-    .s4-sign { position:absolute; left:6%; right:6%; top:4%; text-align:center; color:#ffd84a; opacity:0; transition:opacity 1s;
+    .s4-sign { position:absolute; left:6%; right:6%; top:2.5%; text-align:center; color:#ffd84a; opacity:0; transition:opacity 1s;
       font:600 calc(var(--u)*6px)/1.15 Fraunces, Georgia, serif; pointer-events:none; }
     .s4-night .s4-sign { opacity:1; }
-    .s4-final { position:absolute; left:0; right:0; top:38%; bottom:0; z-index:900; display:flex; flex-direction:column; align-items:center;
-      justify-content:flex-start; gap:calc(var(--u)*2.4px); padding:8px 7%; text-align:center; color:#fff; opacity:0; transition:opacity .8s; }
+    .s4-final { position:absolute; left:0; right:0; top:34%; bottom:0; z-index:900; display:flex; flex-direction:column; align-items:center;
+      justify-content:flex-start; gap:calc(var(--u)*1.7px); padding:4px 6% 14px; text-align:center; color:#fff; opacity:0; transition:opacity .8s;
+      overflow-y:auto; touch-action:pan-y; -webkit-overflow-scrolling:touch; }
+    .s4-final > * { flex:0 0 auto; }
     .s4-final.s4-on { opacity:1; }
     .s4-final p { margin:0; font:600 max(14px, calc(var(--u)*3.6px))/1.4 Nunito, system-ui, sans-serif; color:#e9e4f5; }
     .s4-final h2 { margin:0; font:600 calc(var(--u)*6px)/1.15 Fraunces, Georgia, serif; color:#ffd84a; }
     .s4-final .s4-from { font-size:max(14px, calc(var(--u)*3.4px)); color:#fff; }
-    .s4-final a, .s4-final button { font:700 16px Nunito, system-ui, sans-serif; border-radius:999px; padding:12px 20px; cursor:pointer; text-decoration:none; }
+    .s4-final a, .s4-final button { font:700 15px Nunito, system-ui, sans-serif; border-radius:999px; padding:10px 18px; cursor:pointer; text-decoration:none;
+      min-height:44px; touch-action:manipulation; }
+    .s4-final .s4-btns { display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:2px; }
     .s4-final a { background:#c41e3a; color:#fff; border:0; }
     .s4-final button { background:none; color:#fff; border:2px solid rgba(255,255,255,.6); }
 
@@ -662,7 +666,7 @@ function startGame(stage, cardComplete) {
     rooms.forEach(r => light(r.i, true));
     root.classList.add("s4-night");
     // Pull back: the whole 5-room strip scaled to the stage width, under the headline.
-    world.style.transform = "translateY(" + (stage.clientHeight * 0.17) + "px) scale(0.2)";
+    world.style.transform = "translateY(" + (stage.clientHeight * 0.135) + "px) scale(0.2)";
     later(showFinalScreen, 2800, flowBag);
   }
   function showFinalScreen() {
@@ -678,7 +682,8 @@ function startGame(stage, cardComplete) {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = "Finish card";
     b.addEventListener("click", done);
-    finalEl.append(a, b);
+    const btns = div("s4-btns", finalEl);
+    btns.append(a, b);
     later(() => finalEl && finalEl.classList.add("s4-on"), 30, flowBag);
   }
   function done() {
